@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Hareket Atlası • Görüntü İşleme</title>
+<!doctype html><html lang="tr"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Hareket Atlası • Görüntü İşleme</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#37516b,#18283d 54%,#0b1422 96%);font:600 14px system-ui;color:#f4f7ff}canvas{display:block}header,nav,footer,button,header span{display:flex;align-items:center;justify-content:center}header,nav,footer,#notice{position:fixed;z-index:3}header{top:24px;left:3%;gap:11px;font-size:21px;letter-spacing:-.6px}header span{background:#ffc162;border-radius:14px;width:42px;height:42px;color:#1b2634}nav{right:3%;top:24px;gap:9px}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}button,footer{background:#112035dd;backdrop-filter:blur(10px);border:1px solid #ffffff30;color:inherit;border-radius:15px}button{cursor:pointer;width:44px;height:44px;font:600 18px system-ui}button:hover{background:#324764}button:active,button.active,kbd.on{background:#ffc162;color:#112035}footer{bottom:24px;left:50%;transform:translateX(-50%);padding:15px 21px;gap:23px;white-space:nowrap;font-size:14px;font-weight:500}kbd{font:bold 13px system-ui;border-radius:6px;padding:4px 8px;background:#ecf1f7;color:#23344a;box-shadow:0 2px #99afc6;margin-right:4px}#touch{display:none}#notice{left:50%;top:32%;transform:translateX(-50%);background:#14233a;padding:20px;border-radius:16px}
 @media(max-width:700px),(pointer:coarse){footer{display:none}#touch{display:block}header{font-size:17px;top:14px}nav{top:14px}#pad,#act{display:grid;position:fixed;gap:5px;bottom:24px;grid-template-columns:repeat(3,44px)}#pad{left:15px}#act{right:15px;grid-template-columns:auto auto}#act button{width:64px;font-size:14px}#act button:last-child{background:#ffbf5c;color:#122138}nav button{width:38px;height:38px}}
@@ -8,6 +8,10 @@
 @media(pointer:coarse),(max-width:700px){#pad,#act{bottom:83px}#modes{bottom:12px}#modes button{font-size:12px;padding:0 10px;height:39px;gap:4px}#modes svg{display:none}#camera{font-size:12px;padding:0 10px;gap:4px}header{font-size:16px;gap:6px}header span{width:31px;height:34px}nav{gap:4px}nav button{width:33px}#guide{font-size:12px}}
 @media(max-width:700px) and (orientation:portrait){#guide{top:65px;padding:10px;width:94%;min-height:75px;border-radius:14px}#preview{float:left;width:29%;margin:0 10px 0 0}#guide p{font-size:12px;margin:3px 0}#state{font-size:12px}#guide small{font-size:10px}#guide.live small{display:none}#modes button{padding:0 8px}header{font-size:14px}}
 @media(max-height:540px){#guide{width:24%;top:61px;padding:7px}#guide p,#state{font-size:11px;margin:3px}#guide small{display:none}#preview{max-height:26vh;margin:0}#modes{bottom:4px;padding:3px}#modes button{height:33px;font-size:12px}footer{bottom:51px;font-size:11px}#pad,#act{bottom:45px}}
+#fine{padding:6px 0 10px}#fine label,#indicators{display:flex;justify-content:space-between;align-items:center;font-size:13px}#fine output{color:#65e6c5}#gain{width:100%;accent-color:#65e6c5;margin:8px 0 12px}#indicators{gap:6px}#indicators span{flex:1;text-align:center;padding:3px;border-radius:9px;background:#22344a;color:#aebfda}#indicators .found{background:#1c524e;color:#8af7d9}
+#guide{max-height:calc(100dvh - 182px);overflow:auto;touch-action:pan-y}
+@media(max-width:700px) and (orientation:portrait){#fine{display:grid;grid-template-columns:1fr 1fr;gap:5px;clear:both;padding:5px 0 0}#indicators{grid-column:2;grid-row:1/3}#fine label,#indicators{font-size:11px}#gain{margin:0}#guide p{margin-bottom:2px}}
+@media(max-height:600px){#guide{max-height:calc(100dvh - 119px)}#guide.live small,#guide.live #hint{display:none}#fine{padding:0}#gain{margin:0}#indicators{font-size:10px}#preview{max-height:21vh}}
 </style>
 <body><header><span><svg viewBox="0 0 24 24"><rect x="2" y="9" width="14" height="12" rx="3"/><path d="m16 13 6-3v10l-6-3"/><circle cx="6" cy="5.5" r="3.3"/><circle cx="13" cy="5.5" r="3.3"/></svg></span>Hareket Atlası</header>
 <nav><button id="rig" title="İskelet (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v6l5 7m-10 0 5-7M3 8l9 3 9-3"/></svg></button><button id="home" title="Başa dön (R)"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button></nav>
@@ -1714,7 +1718,7 @@ function update(dt){updateControls();
  neck.rotation.x=-torso.rotation.x*.85+.024*breath;
  head.rotation.y=.105*Math.sin(time*1.15)*(1-walk)-.053*si*walk;
  head.rotation.z=.03*Math.cos(time*1.43)+.035*si*walk;
- for(let e of eyes)e.scale.y=1-.942*Math.pow(Math.max(0,Math.cos(time*1.72+1.1)),190);
+ if(mode!==1||!stream)for(let e of eyes)e.scale.y=1-.942*Math.pow(Math.max(0,Math.cos(time*1.72+1.1)),190);
  for(let {hip,knee,foot,s} of legs){
  let lift=Math.max(0,s*co)*walk*.137,dy=hips.position.y-.105-lift-j*(.126+.032*s)+hip.position.x*Math.sin(hips.rotation.z),dz=s*si*walk*.193+.133*crouch+j*s*.128;
  let L=Math.min(.498,Math.hypot(dy,dz)),a=Math.acos(T.MathUtils.clamp((L*L+.264**2-.235**2)/(2*.264*L),-1,1)),b=Math.acos(T.MathUtils.clamp((L*L-.264**2-.235**2)/(2*.264*.235),-1,1));
@@ -1729,21 +1733,128 @@ function update(dt){updateControls();
 
 const modes=Array.from($('modes').children),video=$('feed'),overlay=$('overlay'),ctx=overlay.getContext('2d'),cameraBtn=document.createElement('button');
 cameraBtn.id='camera';document.querySelector('nav').prepend(cameraBtn);
-const guides=['Kamerayı açarak hareketlerini karaktere aktar.','Başın ve kolların görünsün. Kollarını kaldır, başını yana eğ. Çömelmek için dizlerini de göster.','Açık avucunu ortadan bir yöne taşı. Yumrukla eğil, ✌ işaretiyle zıpla.','Başparmağınla işaret parmağını birleştir. O taraftaki patiyi sürükle, bırakınca poz sabit kalsın.'];
+const guides=['Kamerayı açarak hareketlerini karaktere aktar.','Yüzünü ve ellerini göster. Göz kırp, avucunu aç veya yumruk yap.','Açık avucunu ortadan bir yöne taşı. Yumrukla eğil, ✌ işaretiyle zıpla.','Başparmağınla işaret parmağını birleştir. O taraftaki patiyi sürükle, bırakınca poz sabit kalsın.'];
 let mode=0,session=0,stream=null,pending=false,detector=null,kind='',lastDetect=0,lastVideo=-1,lastSeen=-Infinity,latest=null,jumpHeld=false,vision=null,taskPool={},smoothHead=0;
 const motion={x:0,z:0,crouch:false},clamp=(a,l,h)=>Math.max(l,Math.min(a,h)),dist2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const driven=()=>mode===1||mode===3;
 const links=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]];
 for(let a of arms){a.upper=a.fore.position.clone().normalize();a.lower=a.paw.position.clone().normalize();a.goal=V();a.held=false}
+const lid=[0,0],shutUntil=[0,0],workers={},motionUI=document.createElement('div');
+let faceAt=-Infinity,handAt=-Infinity,eyePoints=null,handPoints=[],gain=1.15;
+motionUI.id='fine';
+motionUI.innerHTML='<label for="gain">Hassasiyet <output id="amount">115%</output></label><input aria-label="Hassasiyet" id="gain" type="range" min="70" max="165" step="5" value="115"><div id="indicators"><span id="faceStatus">Göz</span><span id="handStatus">Pati</span></div>';
+$('hint').after(motionUI);
+$('gain').oninput=e=>{gain=e.target.value/100;$('amount').textContent=e.target.value+'%'};
+for(const a of arms){
+ a.pole=V(.75*a.s,-1,-.27);a.open=.23;a.want=.23;a.handAt=-Infinity;
+ a.digits=a.paw.children.slice(1,4);
+ a.thumb=oval(a.paw,0x83452a,0,0,0,.054,.088,.06);
+}
+function clearDetails(){
+ for(let [type,w] of Object.entries(workers)){w.terminate();delete workers[type]}
+ handPoints=[];eyePoints=null;faceAt=handAt=-Infinity;lid.fill(0);shutUntil.fill(0);
+ for(let a of arms){a.handAt=-Infinity;a.want=.23;a.open=.23;a.pole.set(.75*a.s,-1,-.27)}
+}
+function enableDetails(){
+ for(let type of ['face','hand']){
+  let w;
+  try{w=new Worker('./tracker.js')}catch{continue}
+  workers[type]=w;w.last=-Infinity;
+  const fail=()=>{w.failed=true;w.terminate()};
+  w.onerror=fail;
+  w.onmessage=({data})=>{
+   if(workers[type]!==w)return;
+   w.busy=false;
+   if(data.error){console.warn(type,data.error);fail();return}
+   if(data.ready){w.ready=true;return}
+   if(type==='face'&&data.scores)blink(data.scores,data.eyes);
+   if(type==='hand'&&data.hands.length)fingers(data.hands)
+  };
+  w.postMessage({init:type})
+ }
+}
+function scanDetails(ms){
+ for(let [type,w] of Object.entries(workers)){
+  if(!window.createImageBitmap){w.failed=true;continue}
+  if(!w.ready||w.failed||w.busy||ms-w.last<(type==='face'?32:46))continue;
+  w.busy=true;w.last=ms;
+  createImageBitmap(video).then(frame=>{
+   if(workers[type]!==w){frame.close();return}
+   w.postMessage({frame,ms},[frame])
+  }).catch(()=>{w.busy=false})
+ }
+}
+function blink(scores,points){
+ faceAt=performance.now();eyePoints=points;
+ scores.forEach((v,i)=>{
+  lid[i]=clamp((v-.19)*gain*1.95,0,1);
+  if(lid[i]>.75)shutUntil[i]=faceAt+95
+ })
+}
+function openness(hand){
+ let sum=0;
+ for(let i of [5,9,13,17]){
+  let chain=dist2(hand[i],hand[i+1])+dist2(hand[i+1],hand[i+2])+dist2(hand[i+2],hand[i+3]);
+  let straight=dist2(hand[i],hand[i+3])/Math.max(.001,chain);
+  let ext=dist2(hand[0],hand[i+3])/Math.max(.001,dist2(hand[0],hand[i]));
+  sum+=clamp((ext-1.02)*2.1,0,1)*clamp((straight-.46)*2.35,0,1)
+ }
+ return clamp((sum/4-.5)*gain+.5,0,1)
+}
+function fingers(hands){
+ handAt=performance.now();handPoints=hands;
+ let free=arms.slice();
+ for(let h of hands){
+  const wrist=a=>latest?.[0]?.[a.s>0?16:15];
+  function cost(a){let p=wrist(a);return p&&p.visibility>.42?dist2(p,h[0]):Math.abs(h[0].x-(.5-a.s*.25))}
+  free.sort((a,b)=>cost(a)-cost(b));
+  let a=free.shift();if(!a)break;
+  a.want=openness(h);a.handAt=handAt;
+  if(!latest||!wrist(a)||wrist(a).visibility<.38)a.goal.set(a.s*clamp(((.5-h[9].x)*a.s-.12)*3*gain,-.19,.88),clamp((.55-h[9].y)*2.3*gain,-.77,.9),.44);
+ }
+}
+function details(dt){
+ let now=performance.now(),looking=mode===1&&!!stream,face=looking&&now-faceAt<320,hand=looking&&now-handAt<320;
+ if(looking){
+  for(let [name,seen,title] of [['face',face,'Göz'],['hand',hand,'Pati']]){
+   let badge=$(name+'Status'),worker=workers[name],label=title+(seen?' ✓':worker?.failed?' ×':worker?.ready?' —':' …');
+   if(badge.textContent!==label)badge.textContent=label;
+   badge.classList.toggle('found',seen)
+  }
+ }
+ for(let i=0;i<2;i++){
+  let e=eyes[i];
+  if(looking){
+   let close=face?(now<shutUntil[i]?1:lid[i]):0;
+   e.scale.y+=(1-.966*close-e.scale.y)*(1-Math.exp(-dt*48))
+  }
+ }
+ for(let a of arms){
+  let active=looking&&now-a.handAt<330;
+  a.open+=((active?a.want:.23)-a.open)*(1-Math.exp(-dt*27));
+  let f=a.open;
+  a.thumb.visible=driven();
+  a.thumb.position.set(-a.s*(.108+.05*f),-.012+.025*f,.076);a.thumb.rotation.z=a.s*(.43+.52*f);
+  a.digits.forEach((obj,k)=>{
+   let i=k-1;
+   if(!driven()){obj.position.set(-a.s*.039,i*.071,.1);obj.rotation.z=-a.s*i*.18;obj.scale.set(.098,.043,.062);return}
+   obj.position.set(i*(.079+.031*f),.044+f*(.149-.024*Math.abs(i)),.119-.081*f);
+   obj.rotation.z=-i*(.09+.24*f);
+   obj.scale.set(.048,.054+.073*f,.053)
+  })
+ }
+}
+
 function status(s){if($('state').textContent!==s)$('state').textContent=s}
 function clearTrack(){
+ clearDetails();
  latest=null;lastSeen=-Infinity;lastVideo=-1;jumpHeld=false;smoothHead=0;
  motion.x=motion.z=0;motion.crouch=false;
  for(let a of arms){a.arm.quaternion.identity();a.fore.quaternion.identity();a.paw.quaternion.identity();a.held=false;a.goal.set(.31*a.s,-.57,.35)}
  ctx.clearRect(0,0,480,360)
 }
 function panel(){
- let on=!!stream||pending;
+ motionUI.hidden=mode!==1;let on=!!stream||pending;
  $('preview').hidden=!stream;$('guide').hidden=mode===0&&!on;
  $('guide').classList.toggle('live',!!stream);cameraBtn.classList.toggle('live',on);
  cameraBtn.textContent=on?(pending?'İptal':'Kapat'):'Kamera aç';cameraBtn.setAttribute('aria-pressed',String(on));
@@ -1758,7 +1869,7 @@ async function loadTask(type){
  if(!vision)vision=import('./vision_bundle.mjs').then(async lib=>({lib,fs:await lib.FilesetResolver.forVisionTasks(new URL('wasm',location.href).href)})).catch(e=>{vision=null;throw e});
  const {lib,fs}=await vision;
  const options={baseOptions:{modelAssetPath:new URL(type+'_landmarker.task',location.href).href,delegate:'CPU'},runningMode:'VIDEO'};
- return type==='hand'?lib.HandLandmarker.createFromOptions(fs,{...options,numHands:2,minDetectionConfidence:.52}):lib.PoseLandmarker.createFromOptions(fs,{...options,numPoses:1})
+ return type==='hand'?lib.HandLandmarker.createFromOptions(fs,{...options,numHands:2,minDetectionConfidence:.52}):lib.PoseLandmarker.createFromOptions(fs,{...options,numPoses:1,minPoseDetectionConfidence:.43,minPosePresenceConfidence:.44,minTrackingConfidence:.44})
 }
 async function attach(id){
  let type=mode===1?'pose':'hand';detector=null;
@@ -1766,7 +1877,7 @@ async function attach(id){
  try{
  if(!taskPool[type])taskPool[type]=loadTask(type).catch(e=>{delete taskPool[type];throw e});
  let task=await taskPool[type];if(id!==session)return;
- kind=type;detector=task;pending=false;panel();status(type==='pose'?'Kadraja gir':'Elini göster');
+ kind=type;detector=task;if(mode===1)enableDetails();pending=false;panel();status(type==='pose'?'Kadraja gir':'Elini göster');
  }catch(e){if(id===session)stop('Model yüklenemedi. Bağlantıyı kontrol et.')}
 }
 async function openCamera(){
@@ -1792,7 +1903,7 @@ cameraBtn.onclick=openCamera;modes.forEach((b,i)=>b.onclick=()=>selectMode(i));
 window.addEventListener('pagehide',()=>stop());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||pending))stop('Kamera durduruldu')});
 $('home').onclick=()=>selectMode(mode);
-window.addEventListener('keydown',e=>{if(e.code==='KeyR')clearTrack()});
+window.addEventListener('keydown',e=>{if(e.code==='KeyR'){clearTrack();if(mode===1&&stream&&detector)enableDetails()}});
 selectMode(0);
 function plot(l,lines){
  let X=p=>p.x*480,Y=p=>p.y*360;
@@ -1802,15 +1913,19 @@ function plot(l,lines){
  ctx.stroke();for(let p of l){if(p.visibility<.42)continue;ctx.beginPath();ctx.arc(X(p),Y(p),3.3,0,2*pi);ctx.fill()}
 }
 function trackVideo(ms){
- if(!stream||!detector||video.readyState<2||ms-lastDetect<55||video.currentTime===lastVideo)return;
- lastDetect=ms;lastVideo=video.currentTime;
+ if(!stream||!detector||video.readyState<2||ms-lastDetect<30||video.currentTime===lastVideo)return;
+ if(mode===1)scanDetails(ms);lastDetect=ms;lastVideo=video.currentTime;
  try{
  let result=detector.detectForVideo(video,ms);
  ctx.clearRect(0,0,480,360);
  for(let l of result.landmarks)plot(l,kind==='pose'?[[11,13,15],[12,14,16],[11,12,24,23,11],[23,25,27],[24,26,28],[7,0,8]]:links);
+ if(mode===1){
+  if(handPoints.length&&performance.now()-handAt<245)for(let h of handPoints)plot(h,links);
+  if(eyePoints&&performance.now()-faceAt<245)plot(eyePoints,[]);
+ }
  if(mode===2){ctx.strokeStyle='#ffe6a6';ctx.lineWidth=2;ctx.strokeRect(188,135,104,90)}
  if(result.landmarks.length){latest=result.landmarks;lastSeen=ms;readLandmarks(latest)}
- else if(ms-lastSeen>230){latest=null;status(mode===1?'Kadraja gir':'Elini göster');jumpHeld=false;arms.forEach(a=>a.held=false)}
+ else if(ms-lastSeen>230){latest=null;status(mode===1?(performance.now()-handAt<300?'El takipte':performance.now()-faceAt<300?'Yüz takipte':'Kadraja gir'):'Elini göster');jumpHeld=false;arms.forEach(a=>a.held=false)}
  }catch(e){stop('Takip durdu. Kamerayı yeniden aç.')}
 }
 function updateControls(){
@@ -1824,9 +1939,12 @@ function readLandmarks(all){
  smoothHead=clamp(Math.atan2(l[2].y-l[5].y,l[2].x-l[5].x),-.6,.6);
  for(let a of arms){
  let i=a.s>0?12:11,sh=l[i],el=l[i+2],w=l[i+4];
- if(w.visibility<.38||el.visibility<.38){a.goal.set(.23*a.s,-.66,.32);continue}
- let factor=.92/scale;
- let next=V(clamp((sh.x-w.x)*factor*a.s,-.21,.91)*a.s,clamp((sh.y-w.y)*factor,-.91,.94),clamp(.22+(sh.z-w.z)*.53,.18,.77));a.goal.lerp(next,.61);
+ if(w.visibility<.38||el.visibility<.38){if(performance.now()-a.handAt>300)a.goal.set(.23*a.s,-.66,.32);continue}
+ let factor=.91*gain/scale;
+ let pole=V((sh.x-el.x)/scale,(sh.y-el.y)/scale,(sh.z-el.z)*.44);
+ pole.x+=a.s*.23;pole.y-=.14;pole.z-=.25;
+ a.pole.lerp(pole,.53);
+ let next=V(clamp((sh.x-w.x)*factor*a.s,-.21,.91)*a.s,clamp((sh.y-w.y)*factor,-.91,.94),clamp(.22+(sh.z-w.z)*.53,.18,.77));a.goal.lerp(next,clamp(.44+next.distanceTo(a.goal)*1.25,.48,.93));
  }
  let shown=[23,24,25,26].every(i=>l[i].visibility>.55);
  motion.crouch=shown&&((l[25].y-l[23].y)+(l[26].y-l[24].y))*.5<.42*scale;
@@ -1853,13 +1971,20 @@ function readLandmarks(all){
  }
 }
 function poseRig(dt){
- if(!driven())return;
- let blend=1-Math.exp(-16*dt);
- if(mode===1&&latest){head.rotation.z+=smoothHead}
+ details(dt);if(!driven())return;
+ let blend=1-Math.exp(-25*dt);
+ if(mode===1){
+ let targetTilt=0;
+ if(eyePoints&&performance.now()-faceAt<330){
+  const [r,l]=eyePoints;targetTilt=clamp(Math.atan2((l.y-r.y)*.75,Math.max(.015,l.x-r.x)),-.65,.65)
+ }else if(latest&&Math.min(latest[0][2].visibility,latest[0][5].visibility)>.72&&dist2(latest[0][2],latest[0][5])>.023)targetTilt=smoothHead;
+ head.userData.tilt=((head.userData.tilt||0)*(1-blend)+targetTilt*blend);
+ head.rotation.z+=head.userData.tilt
+ }
  for(let a of arms){
- let goal=mode===1&&!latest?V(.22*a.s,-.67,.3):a.goal.clone();
+ let goal=mode===1&&!latest&&performance.now()-a.handAt>320?V(.22*a.s,-.67,.3):a.goal.clone();
  let l1=a.fore.position.length(),l2=a.paw.position.length(),d=clamp(goal.length(),Math.abs(l1-l2)+.01,l1+l2-.006);
- let axis=goal.normalize(),bend=V(.75*a.s,-1,-.27);bend.addScaledVector(axis,-axis.dot(bend)).normalize();
+ let axis=goal.normalize(),bend=mode===1&&latest?a.pole.clone():V(.75*a.s,-1,-.27);bend.addScaledVector(axis,-axis.dot(bend)).normalize();
  let along=(d*d+l1*l1-l2*l2)/(2*d);
  let mid=axis.clone().multiplyScalar(along).addScaledVector(bend,Math.sqrt(Math.max(0,l1*l1-along*along)));
  let qa=new T.Quaternion().setFromUnitVectors(a.upper,mid.clone().normalize());
